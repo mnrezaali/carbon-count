@@ -4,11 +4,11 @@
 # GitHub never holds a key to the server.
 set -euo pipefail
 
-REPO_DIR="${REPO_DIR:-/opt/repos/YOUR_APP}"
+REPO_DIR="${REPO_DIR:-/srv/repos/YOUR_APP}"
 BRANCH="${BRANCH:-main}"
 GIT_SSH_KEY="${GIT_SSH_KEY:-/root/.ssh/YOUR_APP_DEPLOY_KEY}"
 PUBLISH_SRC="${PUBLISH_SRC:-${REPO_DIR}/site/}"
-PUBLISH_DEST="${PUBLISH_DEST:-/var/www/YOUR_APP/}"
+PUBLISH_DEST="${PUBLISH_DEST:-/srv/www/YOUR_APP/}"
 LOG_FILE="${LOG_FILE:-/var/log/pull-deploy-YOUR_APP.log}"
 
 export GIT_SSH_COMMAND="ssh -i ${GIT_SSH_KEY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"

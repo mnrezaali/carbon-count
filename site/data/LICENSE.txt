@@ -1,0 +1,13 @@
+carbon.json is derived from the Our World in Data CO2 dataset (https://github.com/owid/co2-data),
+used under CC BY 4.0. Credit Our World in Data and the underlying sources: the Global Carbon Budget 2026
+(Friedlingstein et al.) for emissions, and Bolt and van Zanden (2024), Maddison Project Database 2023
+(CC BY 4.0), for GDP. Population is as published in the Our World in Data dataset.
+
+The budget figures in carbon.json (meta.budget) come from the Global Carbon Budget 2026,
+doi:10.5194/essd-2026-895 (CC BY 4.0).
+
+world.json is derived from Natural Earth, public domain. Made with Natural Earth.
+Free vector and raster map data @ naturalearthdata.com.
+
+Changes from the sources: series trimmed to 1850 to 2025, rounded and repacked, with a simplified,
+projected map.

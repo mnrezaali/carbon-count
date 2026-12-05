@@ -1,0 +1,35 @@
+MIT License
+
+Copyright (c) 2026 Reza Ali
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+The MIT licence covers the code in this repository (scripts, page, styles and
+related tooling). It does not cover the datasets.
+
+The data belongs to its original publishers and remains under their licences:
+the Our World in Data CO2 dataset (CC BY 4.0), the Global Carbon Budget 2026,
+Friedlingstein et al. (CC BY 4.0), and the Maddison Project Database 2023, Bolt
+and van Zanden (2024) (CC BY 4.0). The map is made with Natural Earth, which is
+in the public domain.
+
+See the README, site/data/LICENSE.txt and the credits on the page for source
+links and attribution.

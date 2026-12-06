@@ -9,7 +9,7 @@
   var timer = null;
 
   function fmt(n, d) { return Number(n).toLocaleString("en-GB", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  function gt(mt, d) { return fmt(mt / 1000, d == null ? 1 : d) + " Gt"; }
+  function gt(mt, d) { return fmt(mt / 1000, d == null ? 1 : d) + "\u00a0Gt"; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pct(r) { var p = r * 100; return (p < 10 ? fmt(p, 1) : fmt(p, 0)) + "%"; }
   function signGt(mt) { return (mt >= 0 ? "+" : "-") + gt(Math.abs(mt), Math.abs(mt) >= 100000 ? 0 : 1); }

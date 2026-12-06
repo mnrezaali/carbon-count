@@ -1,6 +1,6 @@
-# The Carbon Budget
+# Carbon Count
 
-An equal per person slice of the 1.5 degree carbon budget for every country, set against what each country has actually emitted. Working title.
+An equal per person slice of the 1.5 degree carbon budget for every country, set against what each country has actually emitted.
 
 **This is an experiment.** The method is simple on purpose, the data is incomplete in places, and some choices are debatable. Treat it as a way to explore, not as an official count or assessment.
 

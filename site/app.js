@@ -355,7 +355,6 @@
   function boot(data, world) {
     M = CB.model(data); W = world;
     $("countryList").innerHTML = M.ents.map(function (e) { return '<option value="' + esc(e.name) + '">'; }).join("");
-    $("built").textContent = "Data built " + M.meta.built + ". " + M.meta.source + ".";
     recompute(); buildMap(); wire(); render();
     var b = CB.compute(M, { start: 1850, basis: "ter" }), b2 = CB.compute(M, { start: 1990, basis: "ter" });
     $("unassigned").textContent = fmt(b.unassignedShare * 100, 1) + "%";

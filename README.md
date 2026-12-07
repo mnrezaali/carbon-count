@@ -28,6 +28,7 @@ A personal exploration using public data. Not a product or position of AI Malays
 - `site/` is what gets served: `index.html`, `style.css`, `app.js`, `calc.js` (the maths, shared with the checks) and `site/data/` (`carbon.json`, `world.json`).
 - `scripts/prepare_data.py` downloads the public sources and rebuilds `site/data/`. Plain Python 3, standard library only, no AI involved. It fails the build if a vendor or model name appears in the built files.
 - `scripts/check.js` prints headline figures from the built data with the page's own maths. `scripts/check.py` recomputes them independently from the raw CSV using the dataset's own cumulative column. The two should match.
+- `CHANGELOG.md` is a dated list of changes, newest first, including when the data was last updated and when it will next be refreshed.
 - `deploy/pull-deploy.example.sh` is a generic server side pull script. Replace the placeholders. Do not commit passwords, keys or host specific secrets.
 
 ## Disclaimer

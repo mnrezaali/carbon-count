@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var M, C, W, rowById = {}, byId = {};
+  var M, C, W, P = null, rowById = {}, byId = {};
   var S = { view: "share", start: 1850, basis: "ter", remaining: 150, year: 1850, speed: 1, playing: false,
             sel: null, list: [], sort: "cum" };
   var ALIAS = { SDS: "SSD", PSX: "PSE" };
@@ -255,6 +255,97 @@
     cv.addEventListener("click", function (e) { var f = find(e); if (f) { select(f.o.r.e.id); } });
   }
 
+
+  /* ---------- planet view ---------- */
+  var NSEG = 120, RING_R = 104, segs = [], segLen = 0, planetOK = false;
+  var WARM = [[0, [255, 236, 184]], [.35, [248, 190, 98]], [.7, [234, 109, 52]], [1, [196, 48, 32]]];
+  var TEMP_LO = -0.5, TEMP_HI = 2;
+  var TEMPC = [[0, [80, 140, 215]], [.2, [150, 210, 235]], [.44, [240, 232, 190]], [.6, [246, 178, 98]], [.8, [226, 84, 52]], [1, [170, 28, 36]]];
+  function tempT(v) { return (v - TEMP_LO) / (TEMP_HI - TEMP_LO); }
+  function pv(series, year) { var i = year - series.s; return i >= 0 && i < series.v.length ? series.v[i] : null; }
+  function lastRecord(series, year) {
+    for (var y = Math.min(year, series.s + series.v.length - 1); y >= series.s; y--) { var v = pv(series, y); if (v != null) return { y: y, v: v }; }
+    return null;
+  }
+  function nearestRecord(series, year) {
+    var a = series.s, b = series.s + series.v.length - 1;
+    return pv(series, Math.max(a, Math.min(b, year)));
+  }
+  function signed(v, d) { return (v > 0 ? "+" : "") + fmt(v, d); }
+  function buildPlanet() {
+    var svg = $("planetSvg"), ns = "http://www.w3.org/2000/svg", h = [];
+    h.push('<defs>',
+      '<radialGradient id="pGlow" cx="120" cy="120" r="92" gradientUnits="userSpaceOnUse"><stop id="pg0" offset=".68" stop-color="#9ad0ec" stop-opacity=".85"/><stop id="pg1" offset="1" stop-color="#9ad0ec" stop-opacity="0"/></radialGradient>',
+      '<radialGradient id="pShade" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>',
+      '<clipPath id="pClip"><circle cx="120" cy="120" r="64"/></clipPath></defs>',
+      '<circle cx="120" cy="120" r="92" fill="url(#pGlow)"/>',
+      '<circle cx="120" cy="120" r="64" fill="#134a78"/>',
+      '<g clip-path="url(#pClip)"><g transform="translate(120 120) scale(.64)"><path id="pLand" fill="#3f7d63" stroke="#134a78" stroke-linejoin="round" stroke-width="0" d="' + P.land + '"/></g>',
+      '<circle cx="120" cy="120" r="64" fill="url(#pShade)"/></g>',
+      '<circle id="pRim" cx="120" cy="120" r="65" fill="none" stroke="#9ad0ec" stroke-opacity=".8" stroke-width="1.6"/>',
+      '<circle cx="120" cy="120" r="' + RING_R + '" fill="none" stroke="rgba(140,200,230,.18)" stroke-width="9"/>',
+      '<g id="pSegs"></g>',
+      '<path id="pLeft" fill="none" stroke="#e4eef4" stroke-width="2.2" stroke-linecap="butt" d=""/>',
+      '<path d="M120 4v12" stroke="rgba(228,238,244,.6)" stroke-width="1.2"/>');
+    svg.innerHTML = h.join("");
+    var g = $("pSegs"), step = 2 * Math.PI / NSEG, over = 0.012;
+    segLen = RING_R * (step + over);
+    for (var i = 0; i < NSEG; i++) {
+      var a0 = -Math.PI / 2 + i * step, a1 = a0 + step + over, el = document.createElementNS(ns, "path");
+      el.setAttribute("d", "M" + (120 + RING_R * Math.cos(a0)).toFixed(2) + " " + (120 + RING_R * Math.sin(a0)).toFixed(2) +
+        "A" + RING_R + " " + RING_R + " 0 0 1 " + (120 + RING_R * Math.cos(a1)).toFixed(2) + " " + (120 + RING_R * Math.sin(a1)).toFixed(2));
+      el.setAttribute("fill", "none"); el.setAttribute("stroke-width", "9");
+      el.setAttribute("stroke", ramp(WARM, (i + .5) / NSEG));
+      el.style.strokeDasharray = "0 " + segLen;
+      g.appendChild(el); segs.push(el);
+    }
+    var stops = TEMPC.map(function (s) { return "rgb(" + s[1].join(",") + ") " + (s[0] * 100) + "%"; }).join(",");
+    $("tBar").style.background = "linear-gradient(90deg," + stops + ")";
+    planetOK = true;
+  }
+  function renderPlanet() {
+    if (!P || !planetOK) return;
+    var yi = S.year - M.y0, used = C.wCum[yi], share = Math.max(0, Math.min(1, used / C.B));
+    for (var i = 0; i < NSEG; i++) {
+      var f = Math.max(0, Math.min(1, share * NSEG - i));
+      segs[i].style.strokeDasharray = (f * segLen).toFixed(2) + " " + segLen.toFixed(2);
+    }
+    // Budget left from 1 January 2027 is fixed for the chosen estimate. It is the bright bracket at the end of the ring.
+    var leftF = C.Rf, rate = M.wCo2[2025 - M.y0], yrs = rate > 0 ? leftF / rate : null, lf = leftF / C.B;
+    var a0 = (1 - lf) * 2 * Math.PI - Math.PI / 2, a1 = 1.5 * Math.PI - 0.001, rb = RING_R + 8;
+    $("pLeft").setAttribute("d", "M" + (120 + rb * Math.cos(a0)).toFixed(2) + " " + (120 + rb * Math.sin(a0)).toFixed(2) +
+      "A" + rb + " " + rb + " 0 " + (lf > .5 ? 1 : 0) + " 1 " + (120 + rb * Math.cos(a1)).toFixed(2) + " " + (120 + rb * Math.sin(a1)).toFixed(2));
+    $("pBudget").innerHTML = "<b>" + fmt(C.R, 0) + "\u00a0GtCO\u2082 left</b> from 1 January 2027" +
+      (yrs != null ? ", about " + (yrs < 10 ? fmt(yrs, 1) : fmt(yrs, 0)) + " years at 2025\u2019s rate" : "") +
+      ' <span class="pfine">By ' + S.year + " the world had used " + fmt(share * 100, share < .1 ? 1 : 0) + "% of the whole budget pot (" + fmt(used / 1000, 0) + "\u00a0GtCO\u2082). The bright bracket on the ring is the budget left.</span>";
+    $("planetSvg").setAttribute("aria-label", "Globe inside a ring. The world has used " + fmt(share * 100, 1) + " percent of its carbon budget by " + S.year + ".");
+    var co2 = pv(P.co2, S.year), t = pv(P.temp, S.year), sea = pv(P.sea, S.year);
+    var r1 = $("rCo2"), lr;
+    if (co2 != null) { r1.querySelector("dd").textContent = fmt(co2, 1) + " ppm"; r1.querySelector("small").textContent = "Yearly average"; }
+    else {
+      r1.querySelector("dd").textContent = "No record";
+      lr = lastRecord(P.co2, S.year);
+      r1.querySelector("small").textContent = lr ? "Last record " + fmt(lr.v, 1) + " ppm in " + lr.y : "";
+    }
+    r1.classList.toggle("none", co2 == null);
+    var r2 = $("rTemp");
+    r2.querySelector("dd").textContent = t != null ? signed(t, 2) + " \u00b0C" : "No record";
+    r2.querySelector("small").textContent = t != null ? "Against 1850 to 1900" : "";
+    r2.classList.toggle("none", t == null);
+    var r3 = $("rSea"), sr = P.meta.ranges.sea;
+    r3.querySelector("dd").textContent = sea != null ? signed(sea, 0) + " mm" : "No record";
+    r3.querySelector("small").textContent = sea != null ? "Against the 1993 to 2008 average" : "Records run " + sr[0] + " to " + sr[1] + ". Coast held at the " + (S.year > sr[1] ? sr[1] : sr[0]) + " level";
+    r3.classList.toggle("none", sea == null);
+    // glow follows temperature, coastline widens with sea level (drawn far larger than the real change)
+    var col = t != null ? ramp(TEMPC, tempT(t)) : "rgb(160,175,190)";
+    $("pg0").setAttribute("stop-color", col); $("pg1").setAttribute("stop-color", col); $("pRim").setAttribute("stroke", col);
+    $("pg0").setAttribute("stop-opacity", t != null ? ".85" : ".35");
+    var sv = nearestRecord(P.sea, S.year), span = P.meta.sea_max - P.meta.sea_min;
+    $("pLand").setAttribute("stroke-width", (span > 0 ? Math.max(0, Math.min(1, (sv - P.meta.sea_min) / span)) * 7 : 0).toFixed(2));
+    $("tMark").style.left = (t != null ? Math.max(0, Math.min(1, tempT(t))) * 100 : -10) + "%";
+    $("tMark").style.visibility = t != null ? "visible" : "hidden";
+  }
+
   /* ---------- headline and stats ---------- */
   function renderIndex() {
     var yi = S.year - M.y0, used = C.wCum[yi], share = used / C.B;
@@ -286,6 +377,7 @@
     var sl = $("slider"); sl.min = S.start; sl.max = endYear(); sl.value = S.year;
     $("tMin").textContent = S.start; $("tMax").textContent = endYear();
     $("remaining").value = String(S.remaining);
+    renderPlanet();
   }
   function render() {
     syncButtons(); renderIndex();
@@ -352,8 +444,13 @@
   }
 
   /* ---------- start ---------- */
-  function boot(data, world) {
-    M = CB.model(data); W = world;
+  function boot(data, world, planet) {
+    M = CB.model(data); W = world; P = planet;
+    if (P) {
+      var sv = P.sea.v.filter(function (v) { return v != null; });
+      P.meta.sea_min = Math.min.apply(null, sv); P.meta.sea_max = Math.max.apply(null, sv);
+      buildPlanet(); $("planet").hidden = false;
+    }
     $("countryList").innerHTML = M.ents.map(function (e) { return '<option value="' + esc(e.name) + '">'; }).join("");
     recompute(); buildMap(); wire(); render();
     var b = CB.compute(M, { start: 1850, basis: "ter" }), b2 = CB.compute(M, { start: 1990, basis: "ter" });
@@ -369,7 +466,8 @@
     S.year = Math.max(S.start, Math.min(endYear(), S.year));
     render();
   }
-  Promise.all([fetch("data/carbon.json").then(function (r) { return r.json(); }), fetch("data/world.json").then(function (r) { return r.json(); })])
-    .then(function (a) { boot(a[0], a[1]); })
+  var j = function (u) { return fetch(u).then(function (r) { return r.json(); }); };
+  Promise.all([j("data/carbon.json"), j("data/world.json"), j("data/planet.json").catch(function () { return null; })])
+    .then(function (a) { boot(a[0], a[1], a[2]); })
     .catch(function () { $("headline").textContent = "Could not load the data. Please reload."; });
 })();

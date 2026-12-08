@@ -6,8 +6,22 @@ used under CC BY 4.0. Credit Our World in Data and the underlying sources: the G
 The budget figures in carbon.json (meta.budget) come from the Global Carbon Budget 2026,
 doi:10.5194/essd-2026-895 (CC BY 4.0).
 
+planet.json is derived from three Our World in Data grapher series, each credited to its publisher:
+- CO2 in the air (https://ourworldindata.org/grapher/co2-long-term-concentration, updated 11 November 2026):
+  NOAA Global Monitoring Laboratory, Trends in Atmospheric Carbon Dioxide (2026), CC BY 4.0, and the
+  United States Environmental Protection Agency, Climate Change Indicators: Atmospheric Concentrations
+  of Greenhouse Gases (2022), public domain.
+- Temperature (https://ourworldindata.org/grapher/temperature-anomaly, updated 11 November 2026):
+  Met Office Hadley Centre, HadCRUT5 (HadCRUT.5.1.0.0, 2026). Contains public sector information
+  licensed under the Open Government Licence v3.0.
+- Sea level (https://ourworldindata.org/grapher/sea-level, updated 11 November 2026): NOAA Climate.gov,
+  Climate Change: Global Sea Level (2022), average of Church and White (2011) and the University of
+  Hawaii Sea Level Center series, CC BY 4.0.
+Pulled on 7 December 2026. The globe outline in planet.json is derived from Natural Earth (public domain).
+
 world.json is derived from Natural Earth, public domain. Made with Natural Earth.
 Free vector and raster map data @ naturalearthdata.com.
 
 Changes from the sources: series trimmed to 1850 to 2025, rounded and repacked, with a simplified,
-projected map.
+projected map and globe. Temperature is re-based from 1861 to 1890 to the 1850 to 1900 mean of the same
+series. Quarterly sea level is averaged by year.

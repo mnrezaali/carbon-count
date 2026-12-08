@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Carbon Count">
 <meta name="twitter:description" content="Each country's equal per person slice of the 1.5 degree carbon budget, set against what it has actually emitted. A personal, experimental exploration of public data.">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main id="stage">
@@ -23,7 +23,7 @@
       <h1>Carbon Count <span class="badge">Experimental</span></h1>
       <p class="sub">an equal slice for every person, and what each country has used</p>
       <p class="opener">I wanted to see who has used how much of the carbon we can burn and still hold warming to 1.5&deg;C. So I split the whole budget equally, by person, and set each country's real emissions against its slice. Drag time and watch the slices fill. It shows numbers only, with no verdicts. I built it from public data, with AI tools helping on the code, so treat it as an experiment.</p>
-      <p class="update">Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data, latest year 2025). I pulled this copy on 5 December 2026. Updated quarterly. Next refresh: 31 December 2026.</p>
+      <p class="update">Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data, latest year 2025). I pulled this copy on 5 December 2026. Planet view series: updated 11 November 2026, pulled 7 December 2026, and the sea level record ends in 2020. Updated quarterly. Next refresh: 31 December 2026.</p>
     </div>
     <section class="index" aria-live="polite">
       <div class="headline" id="headline"><span class="lead">Loading</span></div>
@@ -59,6 +59,22 @@
   <p class="note" id="modeNote" role="status"></p>
 
   <section id="viewShare" class="view">
+    <section id="planet" class="planet" aria-label="Planet view: carbon budget, CO2 in the air, temperature and sea level" hidden>
+      <div class="pfig">
+        <svg id="planetSvg" viewBox="0 0 240 240" role="img" aria-label="A globe inside a ring that shows how much of the carbon budget is used"></svg>
+      </div>
+      <div class="pinfo">
+        <p class="pbudget" id="pBudget"></p>
+        <dl class="reads">
+          <div class="read" id="rCo2"><dt>CO&#8322; in the air</dt><dd></dd><small></small></div>
+          <div class="read" id="rTemp"><dt>Temperature</dt><dd></dd><small></small></div>
+          <div class="read" id="rSea"><dt>Sea level</dt><dd></dd><small></small></div>
+        </dl>
+        <div class="pkey" aria-hidden="true"><span class="pkl">Glow colour, temperature against 1850 to 1900</span><span class="tbarw"><i class="tbar" id="tBar"></i><u class="tmark" id="tMark"></u></span><span class="tl"><b style="left:20%">0</b><b style="left:60%">+1</b><b style="left:80%">+1.5</b><b style="left:100%">+2&deg;C</b></span></div>
+        <p class="pnote">The 1.5&deg;C goal refers to a long term average, so a single year above 1.5&deg;C does not mean the goal is missed.</p>
+        <p class="pnote" id="seaNote">The open sea level record used here ends in 2020 (NOAA Climate.gov, via Our World in Data), so 2021 to 2025 show no record.</p>
+      </div>
+    </section>
     <div id="mapWrap">
       <svg id="map" role="img" aria-label="World map shaded by how much of its slice each country has used"></svg>
       <div id="mapTip" hidden role="tooltip"></div>
@@ -124,6 +140,7 @@
       <p><b>Start year.</b> From 1850 counts the whole record. From 1990 ignores earlier emissions and shares out only what was used since 1990 plus what is left.</p>
       <p><b>Territorial or consumption.</b> Territorial counts emissions made inside a country's borders. Consumption counts emissions linked to what a country's people and firms buy, wherever it is made. The consumption series starts in 1990 and ends in 2024, and covers about 120 countries, so choosing it moves the start to 1990 and greys out the others. The 1850 plus consumption combination does not exist in the data.</p>
       <p><b>Income and carbon.</b> The second view plots GDP per person (international dollars, 2011 prices, Maddison data to 2022) against cumulative CO&#8322; per person since the start year. Colour is that year's CO&#8322; per dollar of GDP (carbon intensity), on the same territorial or consumption basis. Early income data covers fewer countries, so fewer dots appear before about 1950. Click a dot to draw its path through time.</p>
+      <p><b>Planet view.</b> The ring around the globe is the whole budget pot for the chosen start year and budget estimate. It fills clockwise with the world's emissions up to the slider year. The label gives the remaining budget from 1 January 2027 for the chosen estimate (150 Gt on the central one, 85 or 210 on the others), and it does not change with the slider. The years figure divides the fossil share of that budget by the world's fossil and cement emissions in 2025. The bright bracket at the end of the ring marks that budget. The pot counts fossil and cement CO&#8322; and includes the estimated 2026 emissions, so a gap sits between the filled part and the bracket until 2026 is counted. The three readouts are separate public records, shown for each year that has one, and "No record" otherwise. CO&#8322; in the air is a yearly average in parts per million, from ice cores before direct readings began and from air monitoring since 1958, so some early years have no reading. Temperature is the global land and sea surface anomaly (HadCRUT5), which Our World in Data publishes against 1861 to 1890. I re-based it to the 1850 to 1900 average of the same series, which moves every value by 0.007&deg;C. Sea level is the global mean in millimetres against its 1993 to 2008 average, as a yearly average of quarterly values, and the record runs from 1880 to 2020. On the globe the coastlines widen as sea level rises. That is drawn far larger than the real change, so read the number, not the picture. The glow colour follows the temperature.</p>
       <p><b>Limits.</b> Equal shares per person is one way to divide a budget, not the only one. The budget is uncertain, and the two methods behind it differ by more than a factor of two. Historical population and income are estimates. What a country used and what it was given are numbers, not a judgement of anyone.</p>
     </div>
     <div class="col">
@@ -145,15 +162,18 @@
         <li>Global Carbon Budget 2026, Friedlingstein et al., <a href="https://doi.org/10.5194/essd-2026-895" target="_blank" rel="noopener">doi:10.5194/essd-2026-895</a> (discussion preprint, 10 November 2026, CC BY 4.0): emissions data behind the dataset above, the 2026 projection, and the remaining budget of 150 GtCO&#8322; (85 and 210 for the two methods).</li>
         <li>Bolt, Jutta and Jan Luiten van Zanden (2024), Maddison style estimates of the evolution of the world economy: a new 2023 update, Journal of Economic Surveys, 1 to 41, <a href="https://doi.org/10.1111/joes.12618" target="_blank" rel="noopener">doi:10.1111/joes.12618</a>, the <a href="https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023" target="_blank" rel="noopener">Maddison Project Database 2023</a>, CC BY 4.0. The original country papers are listed in its Sources sheet.</li>
         <li>Population series as published in the Our World in Data dataset, which compiles them from several sources described in its documentation.</li>
+        <li>Atmospheric CO&#8322; concentration, <a href="https://ourworldindata.org/grapher/co2-long-term-concentration" target="_blank" rel="noopener">Our World in Data</a>, updated 11 November 2026. From 1958, NOAA Global Monitoring Laboratory, <a href="https://gml.noaa.gov/ccgg/trends/gl_data.html" target="_blank" rel="noopener">Trends in Atmospheric Carbon Dioxide</a> (published 9 October 2026), CC BY 4.0. Before that, United States Environmental Protection Agency, Climate Change Indicators: Atmospheric Concentrations of Greenhouse Gases (2022), ice core studies compiled by the agency, public domain.</li>
+        <li>Global temperature anomaly, <a href="https://ourworldindata.org/grapher/temperature-anomaly" target="_blank" rel="noopener">Our World in Data</a>, updated 11 November 2026, from the Met Office Hadley Centre <a href="https://www.metoffice.gov.uk/hadobs/hadcrut5/" target="_blank" rel="noopener">HadCRUT5</a> (HadCRUT.5.1.0.0, published 23 October 2026), Open Government Licence v3. Contains public sector information licensed under the Open Government Licence v3.0.</li>
+        <li>Global mean sea level, <a href="https://ourworldindata.org/grapher/sea-level" target="_blank" rel="noopener">Our World in Data</a>, updated 11 November 2026, from NOAA <a href="https://www.climate.gov/news-features/understanding-climate/climate-change-global-sea-level" target="_blank" rel="noopener">Climate.gov, Climate Change: Global Sea Level</a> (published 19 April 2022), the average of Church and White (2011) and the University of Hawaii Sea Level Center series, CC BY 4.0. The record ends in 2020.</li>
         <li>Made with <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>. Free vector and raster map data @ naturalearthdata.com. Public domain. The outlines have been simplified and projected.</li>
       </ul>
-      <p class="fine">Changes from the sources: yearly sums since the start year, a budget pot and equal per person slices, and a simplified, projected map. The code is MIT licensed. The data stays under each source's own licence.</p>
+      <p class="fine">Changes from the sources: yearly sums since the start year, a budget pot and equal per person slices, a simplified, projected map and globe, temperature re-based to 1850 to 1900, and quarterly sea level averaged by year. The code is MIT licensed. The data stays under each source's own licence.</p>
       <p class="fine">A personal exploration using public data. Not a product or position of AI Malaysia or any organisation.</p>
-      <p class="fine" id="built">Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data, latest year 2025). I pulled this copy on 5 December 2026. Updated quarterly. Next refresh: 31 December 2026.</p>
+      <p class="fine" id="built">Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data, latest year 2025). I pulled this copy on 5 December 2026. Planet view series (CO&#8322; in the air, temperature, sea level): updated by Our World in Data on 11 November 2026, pulled on 7 December 2026. The open sea level record (NOAA Climate.gov, via Our World in Data) ends in 2020, so 2021 to 2025 show no sea level. Updated quarterly. Next refresh: 31 December 2026.</p>
     </div>
   </section>
 </main>
-<script src="calc.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="calc.js?v=3"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

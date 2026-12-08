@@ -1,5 +1,9 @@
 # Carbon Count
 
+**Live page: [openlab.rezaali.my/carbon-count](https://openlab.rezaali.my/carbon-count/)**
+
+[![Carbon Count: planet view above the world map, 2025](docs/screenshot.png)](https://openlab.rezaali.my/carbon-count/)
+
 An equal per person slice of the 1.5 degree carbon budget for every country, set against what each country has actually emitted.
 
 **This is an experiment.** The method is simple on purpose, the data is incomplete in places, and some choices are debatable. Treat it as a way to explore, not as an official count or assessment.
@@ -8,10 +12,11 @@ A personal exploration using public data. Not a product or position of AI Malays
 
 ## What it shows
 
-- **Fair shares.** A world map and list. Each country's cumulative CO2 up to the slider year, as a share of its equal per person slice of the whole 1.5 degree budget.
-- **Income and carbon.** Cumulative CO2 per person against GDP per person, colour is CO2 per dollar of GDP that year.
-- A time slider with play drives both views. Toggles: count from 1850 or 1990, territorial or consumption based emissions, and low, central or high remaining budget.
-- **Planet view.** A globe above the map inside a ring. The ring is the whole budget pot and fills clockwise with world emissions up to the slider year, with the budget left from 1 January 2027 (150 GtCO2 on the central estimate, 85 or 210 on the others) and how many years that is at 2025's rate. A bright bracket at the end of the ring marks that budget. The glow around the globe follows the global temperature, and the coastlines widen with sea level. Readouts for CO2 in the air, temperature and sea level move with the slider, and show "No record" for years without data.
+- **Equal per person budget.** The whole 1.5 degree carbon budget, everything emitted since the start year plus what is left, is split into equal slices, one for every person.
+- **Country use.** A world map and list show each country's cumulative CO2 up to the slider year, as a share of its slice.
+- **Planet view.** A globe sits above the map inside a ring that is the whole budget. The ring fills clockwise with world emissions up to the slider year. The label gives the budget left from 1 January 2027 (150 GtCO2 on the central estimate, 85 or 210 on the others) and how many years that is at 2025's rate. The glow around the globe follows global temperature, the coastlines widen with sea level, and readouts for CO2 in the air, temperature and sea level move with the slider. Years without data say "No record".
+- **Income and carbon.** Cumulative CO2 per person against GDP per person. Colour is CO2 per dollar of GDP that year.
+- A time slider with play drives all the views. Toggles: count from 1850 or 1990, territorial or consumption based emissions, and low, central or high remaining budget.
 - Numbers only. No scores, rankings framed as blame, or country highlighted.
 
 ## Method
@@ -25,13 +30,51 @@ A personal exploration using public data. Not a product or position of AI Malays
 7. **Planet view.** Ring: pot and world emissions as above, for the chosen start year and budget estimate. The label gives the remaining budget from 1 January 2027 for the chosen estimate (150, 85 or 210 GtCO2), and it does not change with the slider. Years = the fossil share of that budget (0.882) divided by world fossil and cement emissions in 2025, for example 150 x 0.882 / 38.9 is about 3.4 years. The bright bracket at the end of the ring is that budget as a share of the pot, and the gap before it is the 2026 estimate until 2026 is counted. Temperature is HadCRUT5 as published by Our World in Data against 1861 to 1890, re-based here to the 1850 to 1900 mean of the same series (a shift of 0.007 C). Sea level is the global mean against its 1993 to 2008 average, quarterly values averaged by year (at least 3 quarters), 1880 to 2020. The open sea level record (NOAA Climate.gov, via Our World in Data) ends in 2020, so 2021 to 2025 show no record. CO2 in the air is a yearly average in ppm, ice cores then air monitoring from 1958, with gaps in early years. The coastline widening is drawn far larger than the real change.
 8. **Known simplifications.** Later births are not in the slices. The budget is uncertain (85 to 210). Equal per person is one way to share a budget. International aviation and shipping belong to no country. The EU row is a group and overlaps its members.
 
-## What is here
+## Run it yourself
 
-- `site/` is what gets served: `index.html`, `style.css`, `app.js`, `calc.js` (the maths, shared with the checks) and `site/data/` (`carbon.json`, `world.json`, `planet.json`).
-- `scripts/prepare_data.py` downloads the public sources (including the planet view series and a record of their sources, licences and pull dates in `data/raw/planet-sources.json`) and rebuilds `site/data/`. Plain Python 3, standard library only, no AI involved. It fails the build if a vendor or model name appears in the built files.
-- `scripts/check.js` prints headline figures from the built data with the page's own maths. `scripts/check.py` recomputes them independently from the raw CSV using the dataset's own cumulative column. The two should match.
-- `CHANGELOG.md` is a dated list of changes, newest first, including when the data was last updated and when it will next be refreshed.
-- `deploy/pull-deploy.example.sh` is a generic server side pull script. Replace the placeholders. Do not commit passwords, keys or host specific secrets.
+The page is plain HTML, CSS and JavaScript with no build step. Serve the `site/` folder with any static server, for example:
+
+```
+cd site
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `site/index.html` directly from disk does not work, because the page loads its data files.
+
+**Refresh the data.** `scripts/prepare_data.py` downloads the public sources and rebuilds `site/data/`. It uses plain Python 3, standard library only. The raw downloads are kept in `data/raw/`, which is not committed.
+
+```
+python3 scripts/prepare_data.py --download
+```
+
+Without `--download` it rebuilds from the files already in `data/raw/`. It records the sources, licences and pull dates of the planet view series in `data/raw/planet-sources.json`, and it fails if a vendor or model name appears in the built files.
+
+**Check the figures.** `scripts/check.js` prints headline figures from the built data with the page's own maths. `scripts/check.py` recomputes them independently from the raw CSV using the dataset's own cumulative column, and checks the planet view series against the raw downloads. The two should match. Run `prepare_data.py --download` first so the raw files exist.
+
+```
+node scripts/check.js
+python3 scripts/check.py
+```
+
+## Project structure
+
+```
+site/                  what gets served
+  index.html
+  style.css
+  app.js               page behaviour
+  calc.js              budget maths, shared with the checks
+  data/                carbon.json, world.json, planet.json, LICENSE.txt
+  fonts/
+scripts/
+  prepare_data.py      downloads the sources and builds site/data/
+  check.js             headline figures from the built data
+  check.py             independent check from the raw CSV
+docs/screenshot.png    screenshot used in this README
+deploy/                generic example of a server side pull script
+CHANGELOG.md           dated list of changes, newest first
+LICENSE                MIT licence for the code
+```
 
 ## Disclaimer
 
@@ -45,9 +88,9 @@ This page is for general information and exploration only. It is not legal, poli
 
 Use of this page is at your own risk. To the extent permitted by law, I accept no liability for any loss arising from its use.
 
-## Licence
+## Data sources and licences
 
-The **code** is released under the MIT License. See `LICENSE`.
+The **code** is released under the MIT License. See [`LICENSE`](LICENSE).
 
 The **data** stays under each source's own licence:
 
@@ -60,3 +103,7 @@ The **data** stays under each source's own licence:
 - Natural Earth, public domain.
 
 Changes from the sources: yearly sums since the start year, a budget pot, equal per person slices, a simplified, projected map and globe, temperature re-based to 1850 to 1900, and quarterly sea level averaged by year.
+
+## Changelog
+
+Dated changes, newest first, including when the data was last updated and when it will next be refreshed: [CHANGELOG.md](CHANGELOG.md).

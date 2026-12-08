@@ -8,6 +8,10 @@ Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data
 
 Planet view series (CO2 in the air, temperature, sea level): updated by Our World in Data on 11 November 2026 (NOAA GML published 9 October 2026, HadCRUT5 published 23 October 2026). Pulled on 7 December 2026. The sea level record used is a 2022 NOAA Climate.gov record, via Our World in Data, and it ends in 2020, so 2021 to 2025 show no record.
 
+## 8 December 2026: README for sharing
+
+The README now links to the live page at openlab.rezaali.my and shows a screenshot. It has short sections on what the page shows, how to run it yourself and refresh the data, the project structure, data sources and licences, and a pointer to this changelog.
+
 ## 8 December 2026: tidier data date note
 
 The data date notes at the top and in Sources now break by sentence, one idea per line, and each date stays on one line. No date or year is left alone at the end of a line. The wording is unchanged apart from splitting the sea level clause into its own short line, "Sea level record ends in 2020."

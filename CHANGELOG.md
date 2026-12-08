@@ -6,6 +6,10 @@ All notable changes to Carbon Count are listed here, newest first.
 
 Data last updated: 10 November 2026 (Global Carbon Project via Our World in Data, Global Carbon Budget 2026, latest year 2025). This copy was pulled on 5 December 2026. Updated quarterly. Next refresh: 31 December 2026.
 
+## 8 December 2026: sharing link points to the public page
+
+The page's sharing link now points to the public copy at openlab.rezaali.my instead of the private test site.
+
 ## 7 December 2026: data dates on the page
 
 The page now states when the data was last updated and when it will next be refreshed.
